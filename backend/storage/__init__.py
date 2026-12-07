@@ -1,0 +1,40 @@
+import json
+import sqlite3
+from contextlib import closing, contextmanager
+from pathlib import Path
+
+
+class Database:
+    def __init__(self, path: Path):
+        self.path = path
+
+    @contextmanager
+    def connect(self):
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.execute("PRAGMA foreign_keys = ON")
+            with connection:
+                yield connection
+
+    def initialize(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version == 0:
+                for statement in schema.split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+                db.execute("PRAGMA user_version = 1")
+            elif version != 1:
+                raise RuntimeError(f"Unsupported database schema {version}")
+
+    def settings(self):
+        with self.connect() as db:
+            return {key: json.loads(value) for key, value in db.execute("SELECT key, value FROM settings")}
+
+    def set_setting(self, key, value):
+        with self.connect() as db:
+            result = db.execute("UPDATE settings SET value = ? WHERE key = ?", (json.dumps(value), key))
+            if result.rowcount != 1:
+                raise KeyError(key)
