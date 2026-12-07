@@ -1,33 +1,54 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
-import { Brand } from './components/Brand'
+import { Home, destinations, Page } from './pages/Home'
+import { SettingsPanel } from './components/SettingsPanel'
+import { Keyboard } from './components/Keyboard'
+import { Icon } from './components/Icon'
+import { copy } from './i18n'
+import { useSystem } from './services/system'
 import './styles/base.css'
 
-function App() {
-  const [language, setLanguage] = useState('en')
-  const [connected, setConnected] = useState<boolean | null>(null)
-  useEffect(() => {
-    fetch('/api/system')
-      .then(async response => {
-        if (!response.ok) throw new Error(String(response.status))
-        const settings = await response.json()
-        setLanguage(settings.language)
-        document.documentElement.lang = settings.language
-        setConnected(true)
-      })
-      .catch(() => setConnected(false))
-  }, [])
-
-  const chinese = language === 'zh-CN'
-  return <main>
-    <header><Brand /></header>
-    <section>
-      <h1>SP ONE</h1>
-      <p role="status">{connected === null ? '…' : connected
-        ? (chinese ? '本地服务已就绪' : 'Local service ready')
-        : (chinese ? '本地服务不可用' : 'Local service unavailable')}</p>
-    </section>
-  </main>
+function route():Page {
+  return destinations.find(item=>location.hash === '#/'+item.page)?.page ?? 'home'
 }
-
+function App() {
+  const system = useSystem()
+  const {language,brightness} = system.settings
+  const t = copy[language]
+  const [page,setPage] = useState(route)
+  const [panel,setPanel] = useState(false)
+  const close = () => {setPanel(false); requestAnimationFrame(()=>document.getElementById('status')?.focus())}
+  useEffect(()=>{
+    const change = () => { setPage(route()); setPanel(false) }
+    window.addEventListener('hashchange',change)
+    return ()=>window.removeEventListener('hashchange',change)
+  },[])
+  useEffect(()=>{document.documentElement.lang=language;document.title=t[page]+' · SP ONE'},[language,page,t])
+  useEffect(()=>{
+    if (!panel) return
+    function keys(event:KeyboardEvent) {
+      if(event.key==='Escape') close()
+      if(event.key==='Tab') {
+        const controls = Array.from(document.querySelectorAll<HTMLElement>(
+          '.panel button:enabled, .panel select:enabled, .panel input:enabled, .panel textarea:enabled, .keyboard button:enabled'))
+        const end = event.shiftKey ? controls[0] : controls[controls.length-1]
+        if(document.activeElement===end) {
+          event.preventDefault()
+          controls[event.shiftKey ? controls.length-1 : 0]?.focus()
+        }
+      }
+    }
+    document.addEventListener('keydown',keys)
+    return ()=>document.removeEventListener('keydown',keys)
+  },[panel])
+  return <>
+    {page==='home' ? <Home settings={system.settings} open={()=>setPanel(true)}/> :
+      <main className="subpage screen" key={page}><header className="nav">
+        <a href="#/home"><Icon name="chevron-left"/>{t.home}</a><h1>{t[page]}</h1><div className="nav-actions"/>
+      </header></main>}
+    {panel && <SettingsPanel t={t} system={system} close={close}/>}
+    <Keyboard language={language}/>
+    <div className="dimmer" aria-hidden="true" style={{opacity:0.72*(1-brightness/100)}}/>
+  </>
+}
 createRoot(document.getElementById('root')!).render(<App />)

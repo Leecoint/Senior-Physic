@@ -1,6 +1,6 @@
 # Senior-Physics
 
-SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 1。启动后显示带白框的 Senior Physics 标识、SP ONE 和本地服务连接状态。
+SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 2。启动后进入 Home，左右四个入口可进入各自的页面骨架。点击右上状态栏打开快捷设置。
 
 ## Windows 10 安装与运行
 
@@ -17,7 +17,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 | 路径 | 用途 |
 | --- | --- |
-| frontend/src | React 18、TypeScript、Logo 组件和公共样式 |
+| frontend/src | React 18、TypeScript、页面、公共组件、系统设置客户端、双语文案与离线拼音词库 |
 | frontend/public/assets | 本地字体、Lucide SVG 和许可证。样本媒体在 M4 加入 |
 | frontend/vite.config.ts | Vite 构建目标 ES2018 / Chrome 80 |
 | backend/api | 本地 HTTP API |
@@ -44,7 +44,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 ## 里程碑与验证
 
 1. **M1 已实现** 工程骨架、离线字体与图标、SQLite 初始化、四个服务接口和本地启动。
-2. M2 公共导航、Home、快捷设置、双语与基础离线拼音候选。
+2. **M2 已实现** 五页路由、秒级时钟、本地化日期、快捷设置与全局软键盘。思源宋体 SC 的常规与粗体均从本地加载。
 3. M3 Study、对话历史、公式、语音交互。
 4. M4 Resources、真实媒体和应用内预览。锁定 pdfjs-dist 3.11.174，使用 legacy 构建和本地 worker。接入时须在 getDocument 设置 isEvalSupported 为 false，详见 [PDF.js 公告](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)。
 5. M5 To-Do 与 Apps。画布 Undo 独立记录画笔、擦除与清空操作。
@@ -54,4 +54,20 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 部署方式与 ARM 实机待核查项目见 [Ubuntu Kiosk 部署说明](deploy/ubuntu/README.md)。
 
-Windows 10 本机验收通过 TypeScript 检查、生产构建、两项后端测试和 Chrome 浏览器测试。构建后运行 `.\.venv\Scripts\python tests\smoke_windows.py` 可在临时数据库和独立浏览器配置中复验中文状态及全部静态文件。
+## Milestone 2 操作与验收
+
+- 首页入口支持直接访问（如 `/#/study`）、刷新和浏览器前进后退。四个子页共用返回首页、居中标题和右侧操作预留位。
+- 点右上角任一状态图标打开快捷设置。开关、已选网络/外设、音量、亮度、语言保存到 SQLite。关闭无线开关会记住上次选择。亮度 0 对应 28% 画面亮度，仍可操作。全屏使用浏览器当前会话状态。
+- 在面板的「试用键盘」中输入。键盘顶部有输入预览。选择「中 / EN」切换输入方式，输入 `wuli` 并点「物理」上屏。输入 `ni` 后点右箭头查看下一页。字母大小写、数字符号、选区替换、退格和换行可与物理键盘混用。此处的试输入内容仅保留在打开的面板中。
+- 业务页面可以直接复用原生文本输入框或 textarea。组件会监听焦点，在光标或选区处插入内容，并触发 input 事件。词库位于 `frontend/src/i18n/pinyin.ts`。
+
+安装浏览器测试专用依赖，重新构建后从仓库根目录运行：
+
+```powershell
+.\.venv\Scripts\python -m pip install --cache-dir .cache/pip -r tests/requirements-browser.txt
+pnpm --dir frontend build
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python tests/smoke_windows.py
+```
+
+浏览器测试使用本机 Chrome、临时数据库和本地端口。覆盖 1280×720、1280×800、1920×1080 和 1800×900 的首页布局，以及时钟、导航、设置、全屏、中英文输入、刷新与服务重启。测试截图保存在 `.cache/qa/home.png`。
