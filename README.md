@@ -1,6 +1,6 @@
 # Senior-Physics
 
-SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 2。启动后进入 Home，左右四个入口可进入各自的页面骨架。点击右上状态栏打开快捷设置。
+SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 3。启动后进入 Home，点击 Study 进入物理学习对话。点击右上状态栏打开快捷设置。
 
 ## Windows 10 安装与运行
 
@@ -26,7 +26,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 | data/sp-one.sqlite3 | 自动创建的设置、会话、待办、笔记与资源数据库 |
 | scripts、tests、deploy/ubuntu | Windows 启动、验证与 ARM 部署说明 |
 
-首次启动建立版本 1 的表和设备设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
+首次启动创建数据库并升级至版本 2。已有版本 1 数据库在事务中升级，保留原有对话、笔记和设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
 
 ## 预留接口
 
@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 
 1. **M1 已实现** 工程骨架、离线字体与图标、SQLite 初始化、四个服务接口和本地启动。
 2. **M2 已实现** 五页路由、秒级时钟、本地化日期、快捷设置与全局软键盘。思源宋体 SC 的常规与粗体均从本地加载。
-3. M3 Study、对话历史、公式、语音交互。
+3. **M3 已实现** Study 会话管理、流式物理问答、本地 KaTeX、朗读和按住说话。
 4. M4 Resources、真实媒体和应用内预览。锁定 pdfjs-dist 3.11.174，使用 legacy 构建和本地 worker。接入时须在 getDocument 设置 isEvalSupported 为 false，详见 [PDF.js 公告](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)。
 5. M5 To-Do 与 Apps。画布 Undo 独立记录画笔、擦除与清空操作。
 6. M6 多尺寸、断网、重启和 Kiosk 集成验收。
@@ -71,3 +71,31 @@ pnpm --dir frontend build
 ```
 
 浏览器测试使用本机 Chrome、临时数据库和本地端口。覆盖 1280×720、1280×800、1920×1080 和 1800×900 的首页布局，以及时钟、导航、设置、全屏、中英文输入、刷新与服务重启。测试截图保存在 `.cache/qa/home.png`。
+
+## Milestone 3 · Study
+
+从首页点击 Study，或打开 http://127.0.0.1:8765/#/study 。首次升级会加入 Newton's laws 和 Friction 示例。选择「新建对话」进入空会话，输入问题后用箭头或软键盘 Enter 发送。可试问 “What is kinetic energy?” 或「滑动摩擦力怎么算？」。首问生成标题。垃圾桶删除会话和所属消息，浏览器记住当前选中的会话。
+
+KaTeX 0.16.28 的样式和数学字体随 Vite 产物部署。支持 `\(...\)`、`$...$`、`\[...\]` 和 `$$...$$`。流式片段通过本地 HTTP 逐段显示，成功完成后将整轮问答和标题一次提交。离开会话会中止当前客户端请求，历史中保留已经提交的完整轮次。
+
+按住话筒并在按钮内松开，会提交模拟音频并把识别文本填入输入框，可编辑后发送。移出按钮再松开会取消。朗读使用 VoiceService 的回复和匹配语言的浏览器本地语音，缺少语音时提供可停止的模拟朗读状态。
+
+| 方法与路径 | 请求与结果 |
+| --- | --- |
+| GET /api/study/chats | 按新到旧列出 id、title |
+| POST /api/study/chats | 创建空会话，返回 201 及其 id、title |
+| GET /api/study/chats/{id} | 按发送顺序返回 role、content |
+| DELETE /api/study/chats/{id} | 级联删除，返回 204 |
+| POST /api/study/chats/{id}/reply | JSON 包含 text、language。逐行读取 application/x-ndjson 的 delta 字段；done 和 title 表示已提交，error 表示失败 |
+| POST /api/study/voice/speak | JSON 包含 text、language，返回播放描述 |
+| POST /api/study/voice/transcribe?language=en | 请求体为音频字节，返回 text。language 可选 en 或 zh-CN |
+
+按上述 Windows 安装步骤更新依赖并构建，再运行后端测试和两组浏览器验收：
+
+```powershell
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python tests/smoke_windows.py
+.\.venv\Scripts\python tests/smoke_study.py
+```
+
+Study 浏览器测试屏蔽非本地资源请求，使用临时 SQLite 库验证历史切换、删除、四种公式定界符、异常公式回退、虚拟 Enter、触摸发送、逐段输出、朗读开关、录音松开与移出取消，以及重启恢复。设计稿尺寸的截图写入 `.cache/qa/study.png`。

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { candidates } from '../i18n/pinyin'
 import { copy, Language } from '../i18n'
 import { Icon } from './Icon'
@@ -65,6 +65,15 @@ export function Keyboard({language}: {language:Language}) {
     }
     document.addEventListener('keydown',key,true)
     return ()=>document.removeEventListener('keydown',key,true)
+  },[field])
+  useLayoutEffect(()=>{
+    const node=root.current
+    if(!field || !node) return
+    const measure=()=>document.documentElement.style.setProperty('--keyboard-height',node.offsetHeight+'px')
+    measure()
+    const observer=new ResizeObserver(measure)
+    observer.observe(node)
+    return ()=>{observer.disconnect();document.documentElement.style.removeProperty('--keyboard-height')}
   },[field])
   if (!field || !field.isConnected) return null
   function commit(text:string) { insert(field!,text); compose('') }

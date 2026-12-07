@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
+import { Study } from './pages/Study'
 import { Home, destinations, Page } from './pages/Home'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Keyboard } from './components/Keyboard'
@@ -43,9 +44,9 @@ function App() {
   },[panel])
   return <>
     {page==='home' ? <Home settings={system.settings} open={()=>setPanel(true)}/> :
-      <main className="subpage screen" key={page}><header className="nav">
+      <main className={page==='study'?'subpage screen study-screen':'subpage screen'} key={page}><header className="nav">
         <a href="#/home"><Icon name="chevron-left"/>{t.home}</a><h1>{t[page]}</h1><div className="nav-actions"/>
-      </header></main>}
+      </header>{page==='study' && <Study language={language}/>}</main>}
     {panel && <SettingsPanel t={t} system={system} close={close}/>}
     <Keyboard language={language}/>
     <div className="dimmer" aria-hidden="true" style={{opacity:0.72*(1-brightness/100)}}/>
