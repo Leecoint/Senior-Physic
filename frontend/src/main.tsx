@@ -4,7 +4,8 @@ import { Study } from './pages/Study'
 import { Home, destinations, Page } from './pages/Home'
 import { SettingsPanel } from './components/SettingsPanel'
 import { Keyboard } from './components/Keyboard'
-import { Icon } from './components/Icon'
+import { Resources } from './pages/Resources'
+import { PageHeader } from './components/PageHeader'
 import { copy } from './i18n'
 import { useSystem } from './services/system'
 import './styles/base.css'
@@ -44,9 +45,8 @@ function App() {
   },[panel])
   return <>
     {page==='home' ? <Home settings={system.settings} open={()=>setPanel(true)}/> :
-      <main className={page==='study'?'subpage screen study-screen':'subpage screen'} key={page}><header className="nav">
-        <a href="#/home"><Icon name="chevron-left"/>{t.home}</a><h1>{t[page]}</h1><div className="nav-actions"/>
-      </header>{page==='study' && <Study language={language}/>}</main>}
+      page==='resources' ? <Resources language={language} volume={system.settings.volume}/> :
+      <main className={page==='study'?'subpage screen study-screen':'subpage screen'} key={page}><PageHeader home={t.home} title={t[page]}/>{page==='study' && <Study language={language}/>}</main>}
     {panel && <SettingsPanel t={t} system={system} close={close}/>}
     <Keyboard language={language}/>
     <div className="dimmer" aria-hidden="true" style={{opacity:0.72*(1-brightness/100)}}/>

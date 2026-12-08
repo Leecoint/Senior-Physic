@@ -1,6 +1,6 @@
 # Senior-Physics
 
-SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 3。启动后进入 Home，点击 Study 进入物理学习对话。点击右上状态栏打开快捷设置。
+SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 4。首页的 Study 提供物理对话，Resources 提供本机学习资料与媒体预览。点击右上状态栏打开快捷设置。
 
 ## Windows 10 安装与运行
 
@@ -18,15 +18,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 | 路径 | 用途 |
 | --- | --- |
 | frontend/src | React 18、TypeScript、页面、公共组件、系统设置客户端、双语文案与离线拼音词库 |
-| frontend/public/assets | 本地字体、Lucide SVG 和许可证。样本媒体在 M4 加入 |
+| frontend/public/assets | 本地字体、Lucide SVG 和许可证 |
 | frontend/vite.config.ts | Vite 构建目标 ES2018 / Chrome 80 |
 | backend/api | 本地 HTTP API |
 | backend/services | Python 服务契约、依赖注入和 Mock 实现 |
+| backend/samples | 随仓库提供的 PDF、PNG、MP4 和 WAV，通过受控资源接口读取 |
 | backend/storage | SQLite 模式版本和事务初始化 |
 | data/sp-one.sqlite3 | 自动创建的设置、会话、待办、笔记与资源数据库 |
 | scripts、tests、deploy/ubuntu | Windows 启动、验证与 ARM 部署说明 |
 
-首次启动创建数据库并升级至版本 2。已有版本 1 数据库在事务中升级，保留原有对话、笔记和设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
+首次启动创建数据库并升级至版本 3。已有版本 1 或 2 的数据库在事务中升级，保留原有对话、笔记和设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
 
 ## 预留接口
 
@@ -46,7 +47,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 1. **M1 已实现** 工程骨架、离线字体与图标、SQLite 初始化、四个服务接口和本地启动。
 2. **M2 已实现** 五页路由、秒级时钟、本地化日期、快捷设置与全局软键盘。思源宋体 SC 的常规与粗体均从本地加载。
 3. **M3 已实现** Study 会话管理、流式物理问答、本地 KaTeX、朗读和按住说话。
-4. M4 Resources、真实媒体和应用内预览。锁定 pdfjs-dist 3.11.174，使用 legacy 构建和本地 worker。接入时须在 getDocument 设置 isEvalSupported 为 false，详见 [PDF.js 公告](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)。
+4. **M4 已实现** Resources 合集、离线状态、四类媒体预览和邀请码占位。固定 pdfjs-dist 3.11.174，使用 legacy 构建、本地 worker 和 getDocument 的 isEvalSupported: false 配置，详见 [PDF.js 公告](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)。
 5. M5 To-Do 与 Apps。画布 Undo 独立记录画笔、擦除与清空操作。
 6. M6 多尺寸、断网、重启和 Kiosk 集成验收。
 
@@ -99,3 +100,33 @@ KaTeX 0.16.28 的样式和数学字体随 Vite 产物部署。支持 `\(...\)`�
 ```
 
 Study 浏览器测试屏蔽非本地资源请求，使用临时 SQLite 库验证历史切换、删除、四种公式定界符、异常公式回退、虚拟 Enter、触摸发送、逐段输出、朗读开关、录音松开与移出取消，以及重启恢复。设计稿尺寸的截图写入 `.cache/qa/study.png`。
+
+## Milestone 4 · Resources
+
+从 Home 进入 Resources，或打开 http://127.0.0.1:8765/#/resources 。页面支持英语和简体中文。Senior Physics 和 My School / Class 01 分别包含 6 条和 2 条资料。点击合集进入详情，可切换每条资料的下载状态。初始已下载的 Mechanics Practice 也可以移除。内置资料一直可用。各合集可引用相同的媒体样本，模拟下载只改变 SQLite 中该条目的离线状态。
+
+| 样本 | 内容与验收操作 |
+| --- | --- |
+| guide.pdf、practice.pdf | 两份各两页的原创讲义，分别介绍力与运动、牛顿第二定律练习。切换页码并放大、缩小或适应屏幕 |
+| forces.png、equilibrium.png | 两张 1200×720 受力图，支持缩放和复位 |
+| motion.mp4 | 8 秒 H.264 视频，768×432、24 fps。观察物体以 1 m/s 匀速移动，拖动进度、调节音量或进入全屏 |
+| octave.wav | 8 秒单声道 PCM WAV，先播放 220 Hz 再播放 440 Hz，每个音高持续 4 秒。拖动到中点听辨八度音程 |
+
+文件位于 backend/samples，部署时连同 backend 一起复制。日常安装和播放直接使用这些文件。如需重新生成，在项目 .venv 安装 reportlab、Pillow 和 imageio-ffmpeg 后运行 scripts/generate_samples.py。PDF 查看器按需加载，字体嵌入样本 PDF。本地 PDF worker 与查看器取自同一锁定版本。构建时工具会提示 legacy 依赖中含 eval，本应用将 getDocument 的 isEvalSupported 显式设为 false。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| GET /api/resources | 返回 collections 与 items。资源含合集 ID、双语标题、类型和 downloaded 状态 |
+| PUT /api/resources/{id}/offline | JSON 传入布尔字段 downloaded，返回已保存状态。只允许改变合集条目 |
+| GET 或 HEAD /api/resources/{id}/file | 根据整数 ID、离线可用性和允许的文件清单读取本地媒体。支持 Range，合法区间返回 206，超出文件返回 416 |
+| POST /api/resources/groups/join | JSON 传入 invitation，调用 CloudGroupService.join。Mock 返回 unavailable，弹窗说明后续接入账号与班级服务 |
+
+更新依赖并执行生产构建后，运行以下命令复验。Chrome 测试使用临时数据库。Resources 测试屏蔽非本地请求，核对同页预览、本地 worker、翻页与缩放、真实音视频拖动、邀请码软键盘与中英文提示。首页截图保存到 .cache/qa/resources.png。
+
+```powershell
+pnpm --dir frontend build
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python tests/smoke_windows.py
+.\.venv\Scripts\python tests/smoke_study.py
+.\.venv\Scripts\python tests/smoke_resources.py
+```

@@ -2,6 +2,7 @@ from pathlib import Path
 from flask import Flask, send_from_directory
 from .api import api
 from .api.study import study
+from .api.resources import resources
 from .services.contracts import Services
 from .services.mock import mock_services
 from .storage import Database
@@ -17,6 +18,7 @@ def create_app(database_path: Path | None = None, services: Services | None = No
     app.extensions.update(database=database, sp_one=services or mock_services(database))
     app.register_blueprint(api)
     app.register_blueprint(study)
+    app.register_blueprint(resources)
 
     @app.get("/")
     def index():

@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from .resources import seed_resources
 from .study import seed_study
 
 
@@ -31,8 +32,11 @@ class Database:
             if version == 1:
                 seed_study(db)
                 db.execute("CREATE INDEX messages_by_chat ON messages(conversation_id, id)")
-                db.execute("PRAGMA user_version = 2")
-            elif version != 2:
+                version = 2
+            if version == 2:
+                seed_resources(db)
+                db.execute("PRAGMA user_version = 3")
+            elif version != 3:
                 raise RuntimeError(f"Unsupported database schema {version}")
 
     def settings(self):
