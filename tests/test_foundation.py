@@ -10,7 +10,7 @@ class FoundationTest(TestCase):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "sp.sqlite3"
             client = create_app(path).test_client()
-            self.assertEqual(client.get("/api/health").json, {"status": "ok", "schema": 3})
+            self.assertEqual(client.get("/api/health").json, {"status": "ok", "schema": 4})
             self.assertEqual(client.patch("/api/system/language", json={"value": "zh-CN"}).status_code, 200)
             for key, value in [("wifi", 1), ("brightness", -1), ("battery", 10)]:
                 self.assertEqual(client.patch("/api/system/" + key, json={"value": value}).status_code, 400)

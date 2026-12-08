@@ -3,6 +3,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from .notes import migrate_notes
 from .resources import seed_resources
 from .study import seed_study
 
@@ -35,8 +36,11 @@ class Database:
                 version = 2
             if version == 2:
                 seed_resources(db)
-                db.execute("PRAGMA user_version = 3")
-            elif version != 3:
+                version = 3
+            if version == 3:
+                migrate_notes(db)
+                db.execute("PRAGMA user_version = 4")
+            elif version != 4:
                 raise RuntimeError(f"Unsupported database schema {version}")
 
     def settings(self):

@@ -1,6 +1,6 @@
 # Senior-Physics
 
-SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 4。首页的 Study 提供物理对话，Resources 提供本机学习资料与媒体预览。点击右上状态栏打开快捷设置。
+SP ONE 智能学习音响触控系统 · Phase 1。当前交付 Milestone 5。To-Do 提供任务清单和手写笔记，Apps 显示可扩展的应用列表。首页的 Study 提供物理对话，Resources 提供本机学习资料与媒体预览。点击右上状态栏打开快捷设置。
 
 ## Windows 10 安装与运行
 
@@ -27,7 +27,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 | data/sp-one.sqlite3 | 自动创建的设置、会话、待办、笔记与资源数据库 |
 | scripts、tests、deploy/ubuntu | Windows 启动、验证与 ARM 部署说明 |
 
-首次启动创建数据库并升级至版本 3。已有版本 1 或 2 的数据库在事务中升级，保留原有对话、笔记和设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
+首次启动创建数据库并升级至版本 4。已有版本 1、2 或 3 的数据库在事务中升级，保留原有对话、笔记和设置。再次启动保留已有数据。运行目录、依赖缓存、前端构建产物和虚拟环境由 .gitignore 排除。
 
 ## 预留接口
 
@@ -48,7 +48,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 2. **M2 已实现** 五页路由、秒级时钟、本地化日期、快捷设置与全局软键盘。思源宋体 SC 的常规与粗体均从本地加载。
 3. **M3 已实现** Study 会话管理、流式物理问答、本地 KaTeX、朗读和按住说话。
 4. **M4 已实现** Resources 合集、离线状态、四类媒体预览和邀请码占位。固定 pdfjs-dist 3.11.174，使用 legacy 构建、本地 worker 和 getDocument 的 isEvalSupported: false 配置，详见 [PDF.js 公告](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)。
-5. M5 To-Do 与 Apps。画布 Undo 独立记录画笔、擦除与清空操作。
+5. **M5 已实现** 多笔记、可编辑任务、归一化手写画布、自动保存和 Apps 双语空状态。画布 Undo 独立记录画笔、擦除与清空操作。
 6. M6 多尺寸、断网、重启和 Kiosk 集成验收。
 
 运行 `.\.venv\Scripts\python -m unittest discover -s tests -v` 验证设置与 Mock，运行 `pnpm --dir frontend build` 验证类型和打包。各阶段通过验证后更新本文件并本地提交。
@@ -130,3 +130,34 @@ pnpm --dir frontend build
 .\.venv\Scripts\python tests/smoke_study.py
 .\.venv\Scripts\python tests/smoke_resources.py
 ```
+
+## Milestone 5 · To-Do 与 Apps
+
+从 Home 进入 To-Do 或访问 /#/todo。首次迁移生成 Study Plan、两条任务和带 N、F、mg 标注的受力图。日期显示最近一次落盘的本地日期。左上 Notes 打开笔记列表，可新建、切换或确认删除整条笔记；详情底栏 Home 直接返回首页。重新进入后优先打开上次查看的笔记。
+
+- 点击标题、任务或正文直接编辑并唤起公共软键盘。删除某项后，Restore 可恢复最近删除的任务及其勾选状态。
+- Pen 支持手指、触控笔和鼠标。Erase 按轨迹局部擦除。画布在每个视口使用相同的 7:5 绘图区，笔迹保存为 0–1 归一化坐标。Undo 可在当前工作区撤销最近 50 次画笔、擦除或清空操作；切换笔记或刷新会结束该撤销历史。
+- 编辑后约 350 ms 开始自动保存。同一笔记的写入顺序执行，后续编辑随下一次写入落盘。离开前刷写；保存失败时保留当前内容，显示失败状态和 Retry。刷新时使用当前标签页的临时草稿恢复待提交内容。并发版本冲突可选择载入已保存版本，放弃本地编辑前需确认。
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| GET /api/notes | 按更新时间列出笔记摘要 |
+| POST /api/notes | JSON 含 title，创建空笔记，返回 201 和完整笔记 |
+| GET /api/notes/{id} | 返回 title、body、updated_at、revision、有序 tasks 与 strokes |
+| PUT /api/notes/{id} | 一次事务保存 title、body、revision、tasks、strokes。任务按稳定 key 增删改并按数组顺序排列，done 必须是布尔值。每条笔迹含 tool（pen/erase）和非空 points 坐标数组。返回新 revision、updated_at；无效数据返回 400，过期版本的冲突修改返回 409 |
+| DELETE /api/notes/{id} | 删除笔记及关联任务，返回 204 |
+
+Apps 位于 /#/apps，注册表默认空，显示四宫格和 No apps yet / 暂无应用。frontend/src/services/apps.ts 定义 AppRegistry 与 LearningApp 类型，注册项提供稳定 id、双语名称、本地图标和打开动作，Apps 负责渲染可点击入口。
+
+Windows 生产构建及完整回归：
+
+```powershell
+pnpm --dir frontend build
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python tests/smoke_windows.py
+.\.venv\Scripts\python tests/smoke_study.py
+.\.venv\Scripts\python tests/smoke_resources.py
+.\.venv\Scripts\python tests/smoke_todo_apps.py
+```
+
+M5 Chrome 验收使用独立临时数据库并屏蔽外部请求，覆盖四种视口、画布像素与存储坐标、多步撤销、任务恢复、软键盘、注入保存失败与重试、刷新及服务重启。设计稿比例截图位于 .cache/qa/todo.png 和 .cache/qa/apps.png。

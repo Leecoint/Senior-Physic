@@ -37,7 +37,7 @@ class ResourceTest(TestCase):
         self.assertEqual(first.get("/api/resources").json, second.test_client().get("/api/resources").json)
         self.assertEqual(first.get("/api/system").json["volume"], 39)
         self.assertEqual(first.get("/api/study/chats/1").json[0]["content"], "saved question")
-        self.assertEqual(first.get("/api/health").json["schema"], 3)
+        self.assertEqual(first.get("/api/health").json["schema"], 4)
         with second.extensions["database"].connect() as db:
             self.assertEqual(db.execute("SELECT title,text FROM notes JOIN tasks ON tasks.note_id=notes.id").fetchone(),
                              ("my note","my task"))

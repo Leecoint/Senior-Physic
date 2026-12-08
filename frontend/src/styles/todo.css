@@ -1,0 +1,37 @@
+.subpage.todo-screen,.subpage.apps-screen,.subpage.notes-screen {display:flex;flex-direction:column;padding-top:3.8vh}
+.subpage.todo-screen {height:calc(100vh - var(--keyboard-height,0px));padding-bottom:2vh}
+.todo-screen .nav-actions,.notes-screen .nav-actions {justify-self:end;text-align:right}
+.notes-back {font-size:2.55vw;display:inline-flex;align-items:center;justify-self:start}
+.save-state,.notes-screen .nav-actions button {font-size:2.05vw}
+.note-work {min-height:0;flex:1;display:grid;grid-template-columns:55% 45%}
+.note-writing {padding:4.7vh 2vw 1vh .85vw;overflow:auto}
+.note-writing input:not([type=checkbox]),.note-writing textarea {background:transparent;border:0;padding:0;min-width:0;display:block;width:100%;font-family:inherit}
+.note-writing .plan-title {font-size:4.35vw}
+.note-writing time {display:block;font-size:2.15vw;margin:1vh 0 5.1vh}
+.task-row {display:flex;align-items:center;min-height:8.5vh}
+.task-check {min-width:44px;min-height:44px;display:grid;place-items:center;margin-right:.45vw}
+.task-check input {width:max(20px,1.65vw);height:max(20px,1.65vw);accent-color:white}
+.task-text {flex:1;font-size:2.75vw}
+.task-row[data-done=true] .task-text {text-decoration:line-through;color:#999}
+.task-row button,.task-actions,.task-actions button,.note-tools .minor {color:#bbb}
+.task-row button {width:44px}
+.task-actions {display:flex;align-items:center;flex-wrap:wrap;font-size:max(16px,1.32vw)}
+.task-actions span {margin-left:1em}
+.note-writing textarea {margin-top:1.3vh;font-size:2vw;min-height:76px;resize:vertical}
+.drawing-area {min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.drawing-area canvas {display:block;touch-action:none;user-select:none}
+.drawing-area canvas[data-tool=pen]{cursor:crosshair}
+.drawing-area canvas[data-tool=erase]{cursor:cell}
+.note-tools {border-top:1px solid #777;display:flex;align-items:center;padding:2.6vh 0;flex-shrink:0}
+.note-tools button {font-size:2.35vw;min-height:44px;padding:.15em .45em;border-radius:5px;margin-right:1.6vw}
+.note-tools .icon {margin-right:.4em}
+.note-tools button[aria-pressed=true] .icon {filter:none}
+.note-tools .minor {font-size:max(16px,1.45vw);min-height:44px;display:inline-flex;align-items:center}
+.note-tools .clear {margin-left:auto}
+.notes-screen h2 {font-size:2.5vw;font-weight:400}
+.notes-list {overflow:auto}.notes-list > div {display:flex;align-items:center;border-bottom:1px solid #555}
+.notes-list button:first-child {flex:1;text-align:left;font-size:2.8vw;padding:2vh 0}
+.notes-list button:last-child {min-width:44px}
+.apps-empty {display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding-bottom:6vh}
+.apps-empty .icon {height:6vw;width:6vw}.apps-empty p {margin:4vh 0 0;font-size:3.45vw}
+.app-list button {display:inline-flex;align-items:center}

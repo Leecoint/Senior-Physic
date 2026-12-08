@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Todo } from './pages/Todo'
+import { Apps } from './pages/Apps'
 import { Study } from './pages/Study'
 import { Home, destinations, Page } from './pages/Home'
 import { SettingsPanel } from './components/SettingsPanel'
@@ -17,11 +19,19 @@ function App() {
   const system = useSystem()
   const {language,brightness} = system.settings
   const t = copy[language]
+  const leaveGuard=useRef<null|(()=>Promise<boolean>)>(null)
   const [page,setPage] = useState(route)
   const [panel,setPanel] = useState(false)
   const close = () => {setPanel(false); requestAnimationFrame(()=>document.getElementById('status')?.focus())}
   useEffect(()=>{
-    const change = () => { setPage(route()); setPanel(false) }
+    const change = async () => {
+      const target=location.hash
+      if(leaveGuard.current && !(await leaveGuard.current())){
+        if(location.hash===target) history.replaceState(null,'','#/todo')
+        return
+      }
+      if(location.hash===target){setPage(route());setPanel(false)}
+    }
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[])
@@ -45,6 +55,8 @@ function App() {
   },[panel])
   return <>
     {page==='home' ? <Home settings={system.settings} open={()=>setPanel(true)}/> :
+      page==='todo' ? <Todo language={language} guard={leaveGuard}/> :
+      page==='apps' ? <Apps language={language}/> :
       page==='resources' ? <Resources language={language} volume={system.settings.volume}/> :
       <main className={page==='study'?'subpage screen study-screen':'subpage screen'} key={page}><PageHeader home={t.home} title={t[page]}/>{page==='study' && <Study language={language}/>}</main>}
     {panel && <SettingsPanel t={t} system={system} close={close}/>}

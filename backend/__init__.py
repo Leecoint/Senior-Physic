@@ -1,6 +1,7 @@
 from pathlib import Path
 from flask import Flask, send_from_directory
 from .api import api
+from .api.notes import notes
 from .api.study import study
 from .api.resources import resources
 from .services.contracts import Services
@@ -19,6 +20,7 @@ def create_app(database_path: Path | None = None, services: Services | None = No
     app.register_blueprint(api)
     app.register_blueprint(study)
     app.register_blueprint(resources)
+    app.register_blueprint(notes)
 
     @app.get("/")
     def index():
