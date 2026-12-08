@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SP ONE
+Comment=Start the SP ONE touchscreen
+Exec=/opt/sp-one/deploy/ubuntu/start-kiosk.sh
+TryExec=/opt/sp-one/deploy/ubuntu/start-kiosk.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

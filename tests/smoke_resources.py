@@ -16,7 +16,7 @@ def drag_range(page, label, fraction):
     page.mouse.up()
 
 
-def media(page, title, tag):
+def media(page, title, tag, *, fullscreen=True):
     page.get_by_role("button", name=title).click()
     player = page.locator(tag)
     page.wait_for_function("(tag)=>document.querySelector(tag)?.duration > 7",arg=tag)
@@ -24,6 +24,7 @@ def media(page, title, tag):
     page.wait_for_function("(tag)=>document.querySelector(tag).currentTime > .15",arg=tag)
     if tag=="video":
         assert player.evaluate("(e)=>e.videoWidth") == 768
+    if tag=="video" and fullscreen:
         page.get_by_role("button",name="Fullscreen").click()
         page.get_by_role("button",name="Exit fullscreen").click()
     page.get_by_role("button",name="Pause",exact=True).click()

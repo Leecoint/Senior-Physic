@@ -3,7 +3,12 @@
 @font-face {font-family:'Source Han Serif SC';src:url('/assets/fonts/SourceHanSerifSC-Regular.otf')}
 @font-face {font-family:'Source Han Serif SC';src:url('/assets/fonts/SourceHanSerifSC-Bold.otf');font-weight:700}
 * {box-sizing:border-box}
-body {margin:0;background:#000;color:#fff;font:20px Liberation,'Source Han Serif SC',serif;color-scheme:dark}
+body {margin:0;background:#000;color:#fff;font:20px Liberation,'Source Han Serif SC',serif;color-scheme:dark;-webkit-user-select:none;user-select:none}
+input,textarea {-webkit-user-select:text;user-select:text}
+* {scrollbar-color:#666 #111}
+::-webkit-scrollbar {width:8px;height:8px}
+::-webkit-scrollbar-track {background:#111}
+::-webkit-scrollbar-thumb {background:#666;border:2px solid #111;border-radius:8px}
 button,a,input,textarea,select {font:inherit;color:inherit}
 button,a {touch-action:manipulation}
 button {background:transparent;border:0;cursor:pointer;min-height:44px}
@@ -39,10 +44,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nav a {display:inline-flex;align-items:center;justify-self:start;min-height:44px;font-size:2.55vw}
 .nav h1 {font-weight:normal;font-size:3.6vw;margin:0}
 .dimmer {position:fixed;inset:0;top:0;right:0;bottom:0;left:0;background:#000;pointer-events:none;z-index:100}
-.backdrop {position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;background:rgba(0,0,0,.62);display:flex;justify-content:flex-end}
+.backdrop {position:fixed;top:0;right:0;bottom:var(--keyboard-height,0px);left:0;z-index:2;background:rgba(0,0,0,.62);display:flex;justify-content:flex-end}
 .panel {background:#111;border-left:1px solid #555;width:460px;max-width:95vw;padding:20px 28px;overflow:auto}
 .panel header,.row,.slider {display:flex;align-items:center;justify-content:space-between}
-.panel header {border-bottom:1px solid #666;padding-bottom:12px}
+.panel header {border-bottom:1px solid #666;padding-bottom:12px;position:sticky;top:-20px;z-index:1;background:#111}
 .panel h2 {margin:0;font-size:1.6em;font-weight:400}
 .panel header button {width:44px}.panel .icon {width:24px;height:24px}
 fieldset {border:0;margin:0;padding:0;min-width:0}

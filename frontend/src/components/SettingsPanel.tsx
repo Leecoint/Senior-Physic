@@ -22,7 +22,7 @@ export function SettingsPanel({system,t,close}:Props) {
       setFullError(false)
     } catch { setFullError(true) }
   }
-  return <div className="backdrop" onClick={e=>{if(e.target === e.currentTarget) close()}}>
+  return <div className="backdrop" onPointerDown={e=>{if(e.target === e.currentTarget) close()}}>
     <aside ref={panel} className="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
       <header><h2 id="panel-title">{t.settings}</h2><button aria-label={t.close} onClick={close}><Icon name="x"/></button></header>
       <fieldset disabled={!system.ready}>

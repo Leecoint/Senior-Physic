@@ -1,0 +1,3 @@
+deploy/ubuntu/*.sh text eol=lf
+deploy/ubuntu/*.service text eol=lf
+deploy/ubuntu/*.desktop text eol=lf

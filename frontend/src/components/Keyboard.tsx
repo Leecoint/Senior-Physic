@@ -69,7 +69,10 @@ export function Keyboard({language}: {language:Language}) {
   useLayoutEffect(()=>{
     const node=root.current
     if(!field || !node) return
-    const measure=()=>document.documentElement.style.setProperty('--keyboard-height',node.offsetHeight+'px')
+    const measure=()=>{
+      document.documentElement.style.setProperty('--keyboard-height',node.offsetHeight+'px')
+      field.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
     measure()
     const observer=new ResizeObserver(measure)
     observer.observe(node)

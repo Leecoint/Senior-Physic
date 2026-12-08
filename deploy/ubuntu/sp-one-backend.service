@@ -1,0 +1,20 @@
+[Unit]
+Description=SP ONE local touchscreen backend
+After=local-fs.target
+
+[Service]
+Type=simple
+User=spone
+WorkingDirectory=/opt/sp-one
+ExecStart=/opt/sp-one/.venv/bin/python -m backend
+Restart=on-failure
+RestartSec=2
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+UMask=0027
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/sp-one/data
+
+[Install]
+WantedBy=multi-user.target
